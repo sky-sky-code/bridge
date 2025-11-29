@@ -1,0 +1,91 @@
+import uuid
+from functools import wraps
+from typing import TypeVar, Generic, Type, Callable, Any
+from venv import logger
+
+from fastapi import HTTPException
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import insert, select, delete, update
+from db.models import Base, Connectors, TargetSystem
+
+M = TypeVar('M', bound=Base)
+
+
+def decorator_handle_exc(func: Callable) -> Callable:
+    @wraps(func)
+    async def wrapper(self, *args, **kwargs) -> Any:
+        try:
+            return await func(self, *args, **kwargs)
+        except HTTPException:
+            raise
+        except IntegrityError as exc:
+            await self.session.rollback()
+            logger.warning(f"Integrity error in {func.__name__}: {exc}")
+            raise HTTPException(
+                status_code=400,
+                detail=f"Data integrity error: {exc.orig}"
+            )
+        except SQLAlchemyError as exc:
+            await self.session.rollback()
+            logger.error(f"Database error in {func.__name__}: {exc}")
+            raise HTTPException(
+                status_code=500,
+                detail="Database operation failed"
+            )
+        except Exception as exc:
+            await self.session.rollback()
+            logger.error(f"Unexpected error in {func.__name__}: {exc}")
+            raise HTTPException(
+                status_code=500,
+                detail="Internal server error"
+            )
+
+    return wrapper
+
+
+class BaseRepository(Generic[M]):
+    model = Type[M]
+
+    def __init__(self, session: AsyncSession):
+        self.session = session
+
+    @decorator_handle_exc
+    async def get_one(self, *args):
+        stmt = select(self.model).where(*args)
+        res = await self.session.execute(stmt)
+        return res.scalar_one_or_none()
+
+    @decorator_handle_exc
+    async def get_all(self):
+        stmt = select(self.model)
+        res = await self.session.execute(stmt)
+        return res.scalars().all()
+
+    @decorator_handle_exc
+    async def add_one(self, values):
+        stmt = insert(self.model).values(**values).returning(self.model)
+        res = await self.session.execute(stmt)
+        return res.scalar_one()
+
+    async def add_many(self):
+        pass
+
+    @decorator_handle_exc
+    async def delete_one(self, *args):
+        stmt = delete(self.model).where()
+        await self.session.execute(stmt)
+
+    @decorator_handle_exc
+    async def update_one(self, uid: uuid.UUID, values: dict):
+        stmt = update(self.model).where(self.model.uid == uid).values(**values).returning(self.model)
+        res = await self.session.execute(stmt)
+        return res.scalar_one()
+
+
+class ConnectorService(BaseRepository):
+    model = Connectors
+
+
+class TargetSystemService(BaseRepository):
+    model = TargetSystem

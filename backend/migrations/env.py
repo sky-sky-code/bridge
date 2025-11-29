@@ -7,8 +7,8 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
 
-from backend.db.models import Base
-from backend.config import DATABASE_URL
+from db.models import Base
+from config import DATABASE_URL
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -64,8 +64,9 @@ def do_run_migrations(connection: Connection) -> None:
 
 
 async def run_async_migrations() -> None:
+    print(DATABASE_URL)
     connectable = async_engine_from_config(
-        config.get_section(config.config_ini_section, {} | {"sqlalchemy.url": DATABASE_URL}),
+        config.get_section(config.config_ini_section, {}) | {"sqlalchemy.url": DATABASE_URL},
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )

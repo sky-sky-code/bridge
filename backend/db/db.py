@@ -1,7 +1,10 @@
 import uuid
+from typing import Annotated
 from collections.abc import AsyncGenerator
 
-from backend.config import DATABASE_URL
+from fastapi import Depends
+
+from config import DATABASE_URL
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -21,3 +24,5 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
         yield db
     finally:
         await db.close()
+
+DBSessionDep = Annotated[AsyncSession, Depends(db_session)]
