@@ -57,6 +57,10 @@ class BaseRepository(Generic[M]):
         return res.scalar_one_or_none()
 
     @decorator_handle_exc
+    async def get_by_uid(self, uid):
+        return await self.get_one(Connectors.uid == uid)
+
+    @decorator_handle_exc
     async def get_all(self):
         stmt = select(self.model)
         res = await self.session.execute(stmt)
@@ -75,6 +79,10 @@ class BaseRepository(Generic[M]):
     async def delete_one(self, *args):
         stmt = delete(self.model).where()
         await self.session.execute(stmt)
+
+    @decorator_handle_exc
+    async def delete_by_uid(self, uid):
+        await self.delete_one(Connectors.uid == uid)
 
     @decorator_handle_exc
     async def update_one(self, uid: uuid.UUID, values: dict):

@@ -23,6 +23,7 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
     try:
         yield db
     finally:
+        await db.commit()
         await db.close()
 
 DBSessionDep = Annotated[AsyncSession, Depends(db_session)]

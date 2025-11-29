@@ -6,7 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import String, JSON
 
 
-class ConnectorsType(enum.Enum):
+class ConnectorsType(str, enum.Enum):
     ORACLE = 'oracle'
     POSTGRES = 'postgres'
     MYSQL = 'mysql'

@@ -2,29 +2,34 @@ from uuid import UUID
 
 from fastapi import APIRouter, Request
 
-targets = APIRouter(prefix='/connectors')
+from db.db import DBSessionDep
+from db.schemas import TargetSystemDBSchema
+from service.models import TargetSystemService
 
 
-@targets.get('/')
+routers = APIRouter(prefix='/targets', tags=['targets'])
+
+
+@routers.get('/')
 async def list(request: Request):
     pass
 
 
-@targets.get('/<uuid:uuid>/')
-async def detail(uuid: UUID):
-    pass
+@routers.get('/<uuid:uuid>/')
+async def detail(uuid: UUID, session: DBSessionDep):
+    return await TargetSystemService(session).get_by_uid(uuid)
 
 
-@targets.post('/add')
-async def add(request: Request):
-    pass
+@routers.post('/add')
+async def add(target_system: TargetSystemDBSchema, session: DBSessionDep):
+    return await TargetSystemService(session).add_one(target_system)
 
 
-@targets.delete('/delete')
+@routers.delete('/delete')
 async def delete(request: Request):
     pass
 
 
-@targets.patch('/update')
+@routers.patch('/update')
 async def patch(request: Request):
     pass

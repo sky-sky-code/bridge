@@ -1,30 +1,36 @@
+from typing import Union
 from uuid import UUID
 
 from fastapi import APIRouter, Request
 
-connectors = APIRouter(prefix='/targets')
+from db.db import DBSessionDep
+from db.schemas import ConnectorsSchema
+from service.models import ConnectorService, Connectors
+
+routers = APIRouter(prefix='/connectors', tags=['Connectors'])
 
 
-@connectors.get('/')
-async def list(request: Request):
-    pass
+@routers.get('/')
+async def list(session: DBSessionDep):
+    return await ConnectorService(session).get_all()
 
 
-@connectors.get('/<uuid:uuid>/')
-async def detail(uuid: UUID):
-    pass
+@routers.get('/<uuid:uuid>/', response_model=ConnectorsSchema)
+async def detail(uuid: UUID, session: DBSessionDep):
+    return ConnectorService(session).get_by_uid(uuid)
 
 
-@connectors.post('/add')
-async def add(request: Request):
-    pass
+@routers.post('/add', response_model=ConnectorsSchema)
+async def add(connector: ConnectorsSchema, session: DBSessionDep):
+    return await ConnectorService(session).add_one(connector.model_dump())
 
 
-@connectors.delete('/delete')
-async def delete(request: Request):
-    pass
+@routers.delete('/delete/<uuid:uuid>/')
+async def delete(uuid: UUID, session: DBSessionDep):
+    await ConnectorService(session).delete_by_uid(uuid)
+    return 'ok'
 
 
-@connectors.patch('/update')
-async def patch(request: Request):
-    pass
+@routers.patch('/update/<uuid:uuid>/', response_model=ConnectorsSchema)
+async def patch(connector: ConnectorsSchema, uuid: UUID, session: DBSessionDep):
+    return await ConnectorService(session).update_one(uuid, connector.model_dump())
