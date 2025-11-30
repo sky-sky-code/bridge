@@ -3,33 +3,33 @@ from uuid import UUID
 from fastapi import APIRouter
 
 from db.db import DBSessionDep
-from db.schemas import TapSchema
-from service.models import TapService
+from db.schemas import TapPropertiesSchema
+from service.models import TapPropertiesService
 
 routers = APIRouter(prefix='/tap', tags=['Connectors'])
 
 
 @routers.get('/')
 async def list(session: DBSessionDep):
-    return await TapService(session).get_all()
+    return await TapPropertiesService(session).get_all()
 
 
-@routers.get('/<uuid:uuid>/', response_model=TapSchema)
+@routers.get('/<uuid:uuid>/', response_model=TapPropertiesSchema)
 async def detail(uuid: UUID, session: DBSessionDep):
-    return TapService(session).get_by_uid(uuid)
+    return TapPropertiesService(session).get_by_uid(uuid)
 
 
-@routers.post('/add', response_model=TapSchema)
-async def add(connector: TapSchema, session: DBSessionDep):
-    return await TapService(session).add_one(connector.model_dump())
+@routers.post('/add', response_model=TapPropertiesSchema)
+async def add(tap_properties: TapPropertiesSchema, session: DBSessionDep):
+    return await TapPropertiesService(session).add_one(tap_properties.model_dump())
 
 
 @routers.delete('/delete/<uuid:uuid>/')
 async def delete(uuid: UUID, session: DBSessionDep):
-    await TapService(session).delete_by_uid(uuid)
+    await TapPropertiesService(session).delete_by_uid(uuid)
     return 'ok'
 
 
-@routers.patch('/update/<uuid:uuid>/', response_model=TapSchema)
-async def patch(connector: TapSchema, uuid: UUID, session: DBSessionDep):
-    return await TapService(session).update_one(uuid, connector.model_dump())
+@routers.patch('/update/<uuid:uuid>/', response_model=TapPropertiesSchema)
+async def patch(tap_properties: TapPropertiesSchema, uuid: UUID, session: DBSessionDep):
+    return await TapPropertiesService(session).update_one(uuid, tap_properties.model_dump())

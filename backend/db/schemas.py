@@ -2,7 +2,7 @@ from typing import Union
 
 from pydantic import BaseModel
 
-from .models import TapType, TargetSystemType
+from .models import TapPropertiesType, TargetPropertiesType
 
 
 class ExtraPropertiesDB(BaseModel):
@@ -23,24 +23,24 @@ class ExtraPropertiesBITRIX(BaseModel):
     endpoint: str
 
 
-class TapDB(BaseModel):
-    type: TapType
+class TapPropertiesDB(BaseModel):
+    type: TapPropertiesType
     extra_properties: ExtraPropertiesDB
 
 
-class TapS3(BaseModel):
+class TapPropertiesS3(BaseModel):
     type: str = 's3'
     extra_properties: ExtraPropertiesS3
 
 
-class TapBitrix(BaseModel):
+class TapPropertiesBitrix(BaseModel):
     type: str = 'bitrix'
     extra_properties: ExtraPropertiesBITRIX
 
 
-TapSchema = Union[TapDB, TapS3, TapBitrix]
+TapPropertiesSchema = Union[TapPropertiesDB, TapPropertiesBitrix, TapPropertiesS3]
 
 
-class TargetSystemDBSchema(BaseModel):
-    type: TargetSystemType
+class TargetPropertiesDBSchema(BaseModel):
+    type: TargetPropertiesType
     extra_properties: ExtraPropertiesDB

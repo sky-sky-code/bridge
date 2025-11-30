@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import insert, select, delete, update
-from db.models import Base, Tap, TargetSystem
+from db.models import Base, TapProperties, TargetProperties
 
 M = TypeVar('M', bound=Base)
 
@@ -91,9 +91,9 @@ class BaseRepository(Generic[M]):
         return res.scalar_one()
 
 
-class TapService(BaseRepository):
-    model = Tap
+class TapPropertiesService(BaseRepository):
+    model = TapProperties
 
 
-class TargetSystemService(BaseRepository):
-    model = TargetSystem
+class TargetPropertiesService(BaseRepository):
+    model = TargetProperties

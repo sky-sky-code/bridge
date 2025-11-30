@@ -3,8 +3,8 @@ from uuid import UUID
 from fastapi import APIRouter, Request
 
 from db.db import DBSessionDep
-from db.schemas import TargetSystemDBSchema
-from service.models import TargetSystemService
+from db.schemas import TargetPropertiesDBSchema
+from service.models import TargetPropertiesService
 
 
 routers = APIRouter(prefix='/targets', tags=['targets'])
@@ -17,12 +17,12 @@ async def list(request: Request):
 
 @routers.get('/<uuid:uuid>/')
 async def detail(uuid: UUID, session: DBSessionDep):
-    return await TargetSystemService(session).get_by_uid(uuid)
+    return await TargetPropertiesService(session).get_by_uid(uuid)
 
 
 @routers.post('/add')
-async def add(target_system: TargetSystemDBSchema, session: DBSessionDep):
-    return await TargetSystemService(session).add_one(target_system)
+async def add(target_system: TargetPropertiesDBSchema, session: DBSessionDep):
+    return await TargetPropertiesService(session).add_one(target_system)
 
 
 @routers.delete('/delete')
