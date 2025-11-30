@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import insert, select, delete, update
-from db.models import Base, Connectors, TargetSystem
+from db.models import Base, Tap, TargetSystem
 
 M = TypeVar('M', bound=Base)
 
@@ -58,7 +58,7 @@ class BaseRepository(Generic[M]):
 
     @decorator_handle_exc
     async def get_by_uid(self, uid):
-        return await self.get_one(Connectors.uid == uid)
+        return await self.get_one(self.model.uid == uid)
 
     @decorator_handle_exc
     async def get_all(self):
@@ -82,7 +82,7 @@ class BaseRepository(Generic[M]):
 
     @decorator_handle_exc
     async def delete_by_uid(self, uid):
-        await self.delete_one(Connectors.uid == uid)
+        await self.delete_one(self.model.uid == uid)
 
     @decorator_handle_exc
     async def update_one(self, uid: uuid.UUID, values: dict):
@@ -91,8 +91,8 @@ class BaseRepository(Generic[M]):
         return res.scalar_one()
 
 
-class ConnectorService(BaseRepository):
-    model = Connectors
+class TapService(BaseRepository):
+    model = Tap
 
 
 class TargetSystemService(BaseRepository):
