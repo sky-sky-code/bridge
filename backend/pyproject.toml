@@ -6,7 +6,7 @@ authors = ["Admin <admin@mail.ru>"]
 readme = "README.md"
 
 [tool.poetry.dependencies]
-python = "^3.12"
+python = ">=3.12,<3.16"
 fastapi = {extras = ["standart"], version = "^0.122.0"}
 uvicorn = {extras = ["standart"], version = "^0.38.0"}
 sqlalchemy = "^2.0.44"
@@ -14,6 +14,7 @@ django-environ = "^0.12.0"
 pydantic = "^2.12.5"
 alembic = "^1.17.2"
 asyncpg = "^0.31.0"
+meltano = "^4.0.6"
 
 
 [build-system]
