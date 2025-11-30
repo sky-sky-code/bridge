@@ -2,7 +2,7 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routers import target_properties, tap_properties
+from routers import target_properties, tap_properties, flow
 app = FastAPI()
 
 app.add_middleware(
@@ -15,6 +15,8 @@ app.add_middleware(
 
 app.include_router(target_properties.routers)
 app.include_router(tap_properties.routers)
+
+app.include_router(flow)
 
 
 if __name__ == '__main__':

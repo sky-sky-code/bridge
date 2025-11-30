@@ -42,17 +42,17 @@ class TapFlow(Base):
     __tablename__ = 'tap_flow'
 
     name: Mapped[str] = mapped_column(String(128))
-    tap_system_properties_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('tap_properties.uid'))
+    tap_properties_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('tap_properties.uid'))
 
-    tap_system_properties: Mapped["TapProperties"] = relationship(back_populates="tap_flow")
-    target_system_flow: Mapped[list["TargetFlow"]] = relationship(back_populates="tap_flow")
+    tap_properties: Mapped["TapProperties"] = relationship(back_populates="tap_flow")
+    target_flow: Mapped[list["TargetFlow"]] = relationship(back_populates="tap_flow")
 
 
 class TargetFlow(Base):
     __tablename__ = 'target_flow'
 
     name: Mapped[str] = mapped_column(String(128))
-    target_system_properties_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('target_properties.uid'))
-    tap_flow_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('tap_flow.uid'))
+    target_properties_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('target_properties.uid'))
+    tap_flow_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('tap_flow.uid'), nullable=True)
     
     tap_flow: Mapped["TapFlow"] = relationship(back_populates="tap_flow")

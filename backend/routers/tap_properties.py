@@ -30,6 +30,6 @@ async def delete(uuid: UUID, session: DBSessionDep):
     return 'ok'
 
 
-@routers.patch('/update/<uuid:uuid>/', response_model=TapPropertiesSchema)
-async def patch(tap_properties: TapPropertiesSchema, uuid: UUID, session: DBSessionDep):
+@routers.put('/update/<uuid:uuid>/', response_model=TapPropertiesSchema)
+async def put(tap_properties: TapPropertiesSchema, uuid: UUID, session: DBSessionDep):
     return await TapPropertiesService(session).update_one(uuid, tap_properties.model_dump())
