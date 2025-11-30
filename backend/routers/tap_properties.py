@@ -3,10 +3,10 @@ from uuid import UUID
 from fastapi import APIRouter
 
 from db.db import DBSessionDep
-from db.schemas import TapPropertiesSchema
+from db.schemas.properties import TapPropertiesSchema
 from service.models import TapPropertiesService
 
-routers = APIRouter(prefix='/tap', tags=['Connectors'])
+routers = APIRouter(prefix='/tap', tags=['tap-properties'])
 
 
 @routers.get('/')
@@ -14,12 +14,12 @@ async def list(session: DBSessionDep):
     return await TapPropertiesService(session).get_all()
 
 
-@routers.get('/<uuid:uuid>/', response_model=TapPropertiesSchema)
+@routers.get('/<uuid:uuid>/')
 async def detail(uuid: UUID, session: DBSessionDep):
     return TapPropertiesService(session).get_by_uid(uuid)
 
 
-@routers.post('/add', response_model=TapPropertiesSchema)
+@routers.post('/add/')
 async def add(tap_properties: TapPropertiesSchema, session: DBSessionDep):
     return await TapPropertiesService(session).add_one(tap_properties.model_dump())
 
@@ -30,6 +30,6 @@ async def delete(uuid: UUID, session: DBSessionDep):
     return 'ok'
 
 
-@routers.put('/update/<uuid:uuid>/', response_model=TapPropertiesSchema)
+@routers.put('/update/<uuid:uuid>/')
 async def put(tap_properties: TapPropertiesSchema, uuid: UUID, session: DBSessionDep):
     return await TapPropertiesService(session).update_one(uuid, tap_properties.model_dump())

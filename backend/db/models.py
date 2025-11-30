@@ -22,10 +22,10 @@ class TapProperties(Base):
     type: Mapped[TapPropertiesType] = mapped_column(String(16))
     extra_properties: Mapped[JSON] = mapped_column(JSON)
 
-    tap_flow: Mapped[list["TapFlow"]] = relationship(back_populates="tap_properties")
+    tap_flows: Mapped[list["TapFlow"]] = relationship(back_populates="tap_properties")
 
 
-class TargetPropertiesType(enum.Enum):
+class TargetPropertiesType(str, enum.Enum):
     ORACLE = 'oracle'
     POSTGRES = 'postgres'
     MYSQL = 'mysql'
@@ -44,8 +44,8 @@ class TapFlow(Base):
     name: Mapped[str] = mapped_column(String(128))
     tap_properties_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('tap_properties.uid'))
 
-    tap_properties: Mapped["TapProperties"] = relationship(back_populates="tap_flow")
-    target_flow: Mapped[list["TargetFlow"]] = relationship(back_populates="tap_flow")
+    tap_properties: Mapped["TapProperties"] = relationship(back_populates="tap_flows", lazy='joined')
+    target_flow: Mapped[list["TargetFlow"]] = relationship(back_populates="tap_flows", lazy='joined')
 
 
 class TargetFlow(Base):
@@ -55,4 +55,4 @@ class TargetFlow(Base):
     target_properties_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('target_properties.uid'))
     tap_flow_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('tap_flow.uid'), nullable=True)
     
-    tap_flow: Mapped["TapFlow"] = relationship(back_populates="tap_flow")
+    tap_flows: Mapped["TapFlow"] = relationship(back_populates="target_flow", lazy='joined')

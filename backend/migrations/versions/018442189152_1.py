@@ -1,8 +1,8 @@
-"""2
+"""1
 
-Revision ID: e527a321e01b
+Revision ID: 018442189152
 Revises: 
-Create Date: 2025-11-30 18:20:24.309969
+Create Date: 2025-11-30 19:42:18.494393
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'e527a321e01b'
+revision: str = '018442189152'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -35,18 +35,18 @@ def upgrade() -> None:
     )
     op.create_table('tap_flow',
     sa.Column('name', sa.String(length=128), nullable=False),
-    sa.Column('tap_system_properties_id', sa.Uuid(), nullable=False),
+    sa.Column('tap_properties_id', sa.Uuid(), nullable=False),
     sa.Column('uid', sa.Uuid(), nullable=False),
-    sa.ForeignKeyConstraint(['tap_system_properties_id'], ['tap_properties.uid'], ),
+    sa.ForeignKeyConstraint(['tap_properties_id'], ['tap_properties.uid'], ),
     sa.PrimaryKeyConstraint('uid')
     )
     op.create_table('target_flow',
     sa.Column('name', sa.String(length=128), nullable=False),
-    sa.Column('target_system_properties_id', sa.Uuid(), nullable=False),
-    sa.Column('tap_flow_id', sa.Uuid(), nullable=False),
+    sa.Column('target_properties_id', sa.Uuid(), nullable=False),
+    sa.Column('tap_flow_id', sa.Uuid(), nullable=True),
     sa.Column('uid', sa.Uuid(), nullable=False),
     sa.ForeignKeyConstraint(['tap_flow_id'], ['tap_flow.uid'], ),
-    sa.ForeignKeyConstraint(['target_system_properties_id'], ['target_properties.uid'], ),
+    sa.ForeignKeyConstraint(['target_properties_id'], ['target_properties.uid'], ),
     sa.PrimaryKeyConstraint('uid')
     )
     # ### end Alembic commands ###

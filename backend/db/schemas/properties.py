@@ -2,7 +2,7 @@ from typing import Union
 
 from pydantic import BaseModel, model_serializer
 
-from .models import TapPropertiesType, TargetPropertiesType
+from db.models import TapPropertiesType, TargetPropertiesType
 
 
 class ExtraPropertiesDB(BaseModel):
@@ -11,19 +11,18 @@ class ExtraPropertiesDB(BaseModel):
     username: str
     password: str
 
-    @model_serializer
+    @model_serializer(mode='plain')
     def transform_data(self):
-        base_data = self.model_dump()
-        host, port = base_data['host_port'].split(':')
-        sqlalchemy_url = f"postgresql://{base_data["username"]}:{base_data["password"]}@{host}:{port}/{base_data["database"]}"
+        host, port = self.host_port.split(':')
+        sqlalchemy_url = f"postgresql://{self.username}:{self.password}@{host}:{port}/{self.database}"
         return {
-            "database": base_data["database"],
+            "database": self.database,
             "dates_as_string": False,
             "default_replication_method": "FULL_TABLE",
             "host": host,
             "port": port,
             "sqlalchemy_url": sqlalchemy_url,
-            "user": base_data["username"]
+            "user": self.username
         }
 
 
@@ -59,18 +58,3 @@ TapPropertiesSchema = Union[TapPropertiesDB, TapPropertiesBitrix, TapPropertiesS
 class TargetPropertiesDBSchema(BaseModel):
     type: TargetPropertiesType
     extra_properties: ExtraPropertiesDB
-
-    @model_serializer
-    def transform_data(self):
-        base_data = self.model_dump()
-        host, port = base_data['host_port'].split(':')
-        sqlalchemy_url = f"postgresql://{base_data["username"]}:{base_data["password"]}@{host}:{port}/{base_data["database"]}"
-        return {
-            "host": host,
-            "port": port,
-            "user": base_data["username"],
-            "password": base_data["password"],
-            "sqlalchemy_url": sqlalchemy_url,
-            "database": base_data["database"],
-            "default_target_schema": "public"
-        }
