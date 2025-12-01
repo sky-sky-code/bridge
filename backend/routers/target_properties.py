@@ -11,8 +11,8 @@ routers = APIRouter(prefix='/targets', tags=['targets-properties'])
 
 
 @routers.get('/')
-async def list(request: Request):
-    pass
+async def list(session: DBSessionDep):
+    return await TargetPropertiesService(session).get_all()
 
 
 @routers.get('/<uuid:uuid>/')

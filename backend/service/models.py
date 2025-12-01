@@ -99,5 +99,26 @@ class TargetPropertiesService(BaseRepository):
     model = TargetProperties
 
 
+class TargetFlowService(BaseRepository):
+    model = TargetFlow
+
+
 class TapFlowService(BaseRepository):
     model = TapFlow
+
+    async def bind_target_flow(self, tap_flow_uid, target_flow_uid):
+        tap_flow: TapFlow = await self.get_by_uid(tap_flow_uid)
+        target_flow = await TargetFlowService(self.session).get_by_uid(target_flow_uid)
+        tap_flow.target_flows.append(target_flow)
+        self.session.add(tap_flow)
+        return tap_flow
+
+    async def unbind_target_flow(self, tap_flow_uid, target_flow_uid):
+        tap_flow: TapFlow = await self.get_by_uid(tap_flow_uid)
+        target_flow = await TargetFlowService(self.session).get_by_uid(target_flow_uid)
+
+        if target_flow in tap_flow.target_flows:
+            tap_flow.target_flows.remove(target_flow)
+            self.session.add(tap_flow)
+            await self.session.commit()
+        return tap_flow
