@@ -54,10 +54,8 @@ class TapFlow(Base):
     name: Mapped[str] = mapped_column(String(128))
     select: Mapped[dict] = mapped_column(JSON, nullable=True)
     tap_properties_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('tap_properties.uid'))
-
     target_flows: Mapped[list["TargetFlow"]] = relationship(secondary="tap_target_flow_association",
                                                             back_populates="tap_flows", lazy='selectin')
-
     tap_properties: Mapped["TapProperties"] = relationship(back_populates="tap_flows", lazy='joined')
 
 

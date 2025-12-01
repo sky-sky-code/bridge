@@ -13,3 +13,5 @@ env = environ.Env(
 environ.Env.read_env(APP_DIR / ".env")
 
 DATABASE_URL = env("DATABASE_URL")
+
+MELTANO_DIR = APP_DIR / 'meltano'

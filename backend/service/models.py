@@ -7,7 +7,9 @@ from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import insert, select, delete, update
+
 from db.models import Base, TapProperties, TargetProperties, TapFlow, TargetFlow
+from service.meltano import MeltanoFile
 
 M = TypeVar('M', bound=Base)
 
@@ -101,10 +103,22 @@ class TargetPropertiesService(BaseRepository):
 
 class TargetFlowService(BaseRepository):
     model = TargetFlow
+    meltano_file = MeltanoFile
+
+    async def add_one(self, values):
+        target_flow: TargetFlow = await super().add_one(values)
+        self.meltano_file.add_target(target_flow.target_properties)
+        return target_flow
 
 
 class TapFlowService(BaseRepository):
     model = TapFlow
+    meltano_file = MeltanoFile
+
+    async def add_one(self, values):
+        tap_flow: TapFlow = await super().add_one(values)
+        self.meltano_file.add_tap(tap_flow.tap_properties)
+        return tap_flow
 
     async def bind_target_flow(self, tap_flow_uid, target_flow_uid):
         tap_flow: TapFlow = await self.get_by_uid(tap_flow_uid)

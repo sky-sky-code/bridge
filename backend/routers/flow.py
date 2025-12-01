@@ -18,6 +18,7 @@ async def add_tap(tap_flow: TapFlowAddUpdateSchema, session: DBSessionDep):
 async def tap_bind_target(tap_uuid: uuid.UUID, target_uuid: uuid.UUID, session: DBSessionDep):
     return await TapFlowService(session).bind_target_flow(tap_uuid, target_uuid)
 
+
 @routers.post('/target/')
 async def add_target(target_flow: TargetFlowAddUpdateSchema, session: DBSessionDep):
     return await TargetFlowService(session).add_one(target_flow.model_dump())
