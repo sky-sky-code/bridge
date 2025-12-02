@@ -51,7 +51,7 @@ tap_target_flow_association = Table(
 class TapFlow(Base):
     __tablename__ = 'tap_flow'
 
-    name: Mapped[str] = mapped_column(String(128))
+    name: Mapped[str] = mapped_column(String(128), unique=True)
     select: Mapped[dict] = mapped_column(JSON, nullable=True)
     tap_properties_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('tap_properties.uid'))
     target_flows: Mapped[list["TargetFlow"]] = relationship(secondary="tap_target_flow_association",
@@ -62,10 +62,10 @@ class TapFlow(Base):
 class TargetFlow(Base):
     __tablename__ = 'target_flow'
 
-    name: Mapped[str] = mapped_column(String(128))
+    name: Mapped[str] = mapped_column(String(128), unique=True)
     target_properties_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('target_properties.uid'))
 
     tap_flows: Mapped[list["TapFlow"]] = relationship(secondary='tap_target_flow_association',
                                                       back_populates="target_flows")
 
-    target_properties: Mapped[list["TargetProperties"]] = relationship(back_populates="target_flow", lazy='joined')
+    target_properties: Mapped["TargetProperties"] = relationship(back_populates="target_flow", lazy='joined')

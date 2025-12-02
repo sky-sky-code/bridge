@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import insert, select, delete, update
 
 from db.models import Base, TapProperties, TargetProperties, TapFlow, TargetFlow
-from service.meltano import MeltanoFile
+from service.meltano import MeltanoYAMLManager
 
 M = TypeVar('M', bound=Base)
 
@@ -103,21 +103,27 @@ class TargetPropertiesService(BaseRepository):
 
 class TargetFlowService(BaseRepository):
     model = TargetFlow
-    meltano_file = MeltanoFile
+    meltano_file = MeltanoYAMLManager()
 
     async def add_one(self, values):
         target_flow: TargetFlow = await super().add_one(values)
-        self.meltano_file.add_target(target_flow.target_properties)
+        await self.session.refresh(target_flow)
+
+        self.meltano_file.add_loaders(target_flow.name, 'target-postgres',
+                                      target_flow.target_properties.extra_properties)
         return target_flow
 
 
 class TapFlowService(BaseRepository):
     model = TapFlow
-    meltano_file = MeltanoFile
+    meltano_file = MeltanoYAMLManager()
 
     async def add_one(self, values):
         tap_flow: TapFlow = await super().add_one(values)
-        self.meltano_file.add_tap(tap_flow.tap_properties)
+        await self.session.refresh(tap_flow)
+
+        self.meltano_file.add_extractors(tap_flow.name, 'tap-postgres',
+                                         tap_flow.tap_properties.extra_properties, tap_flow.select)
         return tap_flow
 
     async def bind_target_flow(self, tap_flow_uid, target_flow_uid):
