@@ -8,7 +8,8 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import insert, select, delete, update
 
-from db.models import Base, TapProperties, TargetProperties, TapFlow, TargetFlow
+from db.models import Base, TapProperties, TapTargetFlowAssociation, TargetProperties, TapFlow, TargetFlow
+from db.schemas.flow import TapBindTargetFlowSchema
 from service.meltano import MeltanoYAMLManager
 
 M = TypeVar('M', bound=Base)
@@ -126,19 +127,17 @@ class TapFlowService(BaseRepository):
                                          tap_flow.tap_properties.extra_properties, tap_flow.select)
         return tap_flow
 
-    async def bind_target_flow(self, tap_flow_uid, target_flow_uid):
-        tap_flow: TapFlow = await self.get_by_uid(tap_flow_uid)
-        target_flow = await TargetFlowService(self.session).get_by_uid(target_flow_uid)
-        tap_flow.target_flows.append(target_flow)
-        self.session.add(tap_flow)
-        return tap_flow
+    async def bind_target_flow(self, tap_bind_target: TapBindTargetFlowSchema):
+        stmt = insert(TapTargetFlowAssociation).values(**tap_bind_target)
+        await self.session.execute(stmt)
+        return await self.get_by_uid(tap_bind_target['tap_flow_id'])
 
-    async def unbind_target_flow(self, tap_flow_uid, target_flow_uid):
-        tap_flow: TapFlow = await self.get_by_uid(tap_flow_uid)
-        target_flow = await TargetFlowService(self.session).get_by_uid(target_flow_uid)
-
-        if target_flow in tap_flow.target_flows:
-            tap_flow.target_flows.remove(target_flow)
-            self.session.add(tap_flow)
-            await self.session.commit()
-        return tap_flow
+    # async def unbind_target_flow(self, tap_flow_uid, target_flow_uid):
+    #     tap_flow: TapFlow = await self.get_by_uid(tap_flow_uid)
+    #     target_flow = await TargetFlowService(self.session).get_by_uid(target_flow_uid)
+    #
+    #     if target_flow in tap_flow.target_flows:
+    #         tap_flow.target_flows.remove(target_flow)
+    #         self.session.add(tap_flow)
+    #         await self.session.commit()
+    #     return tap_flow

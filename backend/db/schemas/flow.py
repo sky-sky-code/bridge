@@ -12,3 +12,9 @@ class TapFlowAddUpdateSchema(BaseModel):
 class TargetFlowAddUpdateSchema(BaseModel):
     name: str
     target_properties_id: uuid.UUID
+
+
+class TapBindTargetFlowSchema(BaseModel):
+    tap_flow_id: uuid.UUID
+    target_flow_id: uuid.UUID
+    interval: str

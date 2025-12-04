@@ -15,7 +15,7 @@ DBSession = async_sessionmaker(autoflush=False, autocommit=False, bind=engine)
 
 
 class Base(DeclarativeBase):
-    uid: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    pass
 
 
 async def db_session() -> AsyncGenerator[AsyncSession, None]:
