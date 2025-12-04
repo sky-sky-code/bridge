@@ -78,6 +78,6 @@ class TargetFlow(Base):
     target_properties_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('target_properties.uid'))
 
     tap_flows: Mapped[list["TapFlow"]] = relationship(
-        secondary='tap_target_flow_association', back_populates="target_flows", lazy='selectin')
+        secondary='tap_target_flow_association', back_populates="target_flows")
 
     target_properties: Mapped["TargetProperties"] = relationship(back_populates="target_flow", lazy='joined')

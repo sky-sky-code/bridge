@@ -38,3 +38,11 @@ plugins:
         sqlalchemy_url: postgresql://dev:dev@localhost:5432/target_lk2
         user: dev
       select:
+
+schedules:
+  - name: tap-lk2-customer_customer-target_lk2
+    interval: '* * * * *'
+    extractor: tap-lk2-customer_customer
+    loader: target_lk2
+    transform: skip
+    start_date: 2000-01-01 00:00:00

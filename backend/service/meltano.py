@@ -1,3 +1,5 @@
+import datetime
+
 from config import MELTANO_DIR
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap
@@ -48,4 +50,21 @@ class MeltanoYAMLManager:
         new_loader['config'] = config
         new_loader['select'] = select
         data['plugins']['loaders'].append(new_loader)
+        self.dump_yaml(data)
+
+    def add_schedules(self, name_extractor, name_loader, interval):
+        data = self.load_yaml()
+
+        new_schedule = CommentedMap()
+        new_schedule['name'] = f"{name_extractor}-{name_loader}"
+        new_schedule['interval'] = "* * * * *"
+        new_schedule['extractor'] = name_extractor
+        new_schedule['loader'] = name_loader
+        new_schedule['transform'] = 'skip'
+        new_schedule['start'] = datetime.datetime(2000, 1, 1, 0, 0, 0)
+
+        if data.get('schedules') is None:
+            data['schedules'] = []
+
+        data['schedules'].append(new_schedule)
         self.dump_yaml(data)

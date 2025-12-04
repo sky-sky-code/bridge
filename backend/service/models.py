@@ -130,7 +130,12 @@ class TapFlowService(BaseRepository):
     async def bind_target_flow(self, tap_bind_target: TapBindTargetFlowSchema):
         stmt = insert(TapTargetFlowAssociation).values(**tap_bind_target)
         await self.session.execute(stmt)
-        return await self.get_by_uid(tap_bind_target['tap_flow_id'])
+        tap_flow = await self.get_by_uid(tap_bind_target['tap_flow_id'])
+        target_flow = await TargetFlowService(self.session).get_by_uid(tap_bind_target['target_flow_id'])
+        self.meltano_file.add_schedules(tap_flow.name, target_flow.name, tap_bind_target['interval'])
+
+        return tap_flow
+
 
     # async def unbind_target_flow(self, tap_flow_uid, target_flow_uid):
     #     tap_flow: TapFlow = await self.get_by_uid(tap_flow_uid)
