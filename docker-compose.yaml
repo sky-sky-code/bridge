@@ -74,12 +74,20 @@ services:
       - ./airflow/dags:/opt/airflow/dags
       - ./airflow/logs:/opt/airflow/logs
       - ./airflow/plugins:/opt/airflow/plugins
-      - ./project/meltano.yml:/opt/airflow/tmp/meltano.yml
     depends_on:
       - airflow_db
     command: airflow scheduler
     networks:
       - meltano-net
+
+volumes:
+  meltano_project:
+    driver: local
+    driver_opts:
+      type: none
+      device: ./backend/meltano
+      o: bind
+
 
 networks:
   meltano-net:

@@ -10,7 +10,7 @@ from sqlalchemy import insert, select, delete, update
 
 from db.models import Base, TapProperties, TapTargetFlowAssociation, TargetProperties, TapFlow, TargetFlow
 from db.schemas.flow import TapBindTargetFlowSchema
-from service.meltano import MeltanoYAMLManager
+from service.meltano.meltano import MeltanoYAMLManager
 
 M = TypeVar('M', bound=Base)
 
@@ -132,8 +132,7 @@ class TapFlowService(BaseRepository):
         await self.session.execute(stmt)
         tap_flow = await self.get_by_uid(tap_bind_target['tap_flow_id'])
         target_flow = await TargetFlowService(self.session).get_by_uid(tap_bind_target['target_flow_id'])
-        self.meltano_file.add_schedules(tap_flow.name, target_flow.name, tap_bind_target['interval'])
-
+        self.meltano_file.add_schedules_dag(tap_flow.name, target_flow.name, tap_bind_target['interval'])
         return tap_flow
 
 

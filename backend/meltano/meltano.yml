@@ -1,48 +1,39 @@
 default_environment: dev
 project_id: 019ad434-8182-785c-99c4-878d75686ff8
 environments:
-  - name: dev
-  - name: staging
-  - name: prod
+- name: dev
+- name: staging
+- name: prod
 plugins:
   extractors:
-    - name: tap-postgres
-      variant: meltanolabs
-      pip_url: meltanolabs-tap-postgres
+  - name: tap-postgres
+    variant: meltanolabs
+    pip_url: meltanolabs-tap-postgres
 
-    - name: tap-lk2-customer_customer
-      inherit_from: tap-postgres
-      config:
-        database: lk2
-        dates_as_string: false
-        default_replication_method: FULL_TABLE
-        host: localhost
-        port: '5432'
-        sqlalchemy_url: postgresql://dev:dev@localhost:5432/lk2
-        user: dev
-      select:
-        - public-customer_customer.*
+  - name: tap-lk2-customer_customer
+    inherit_from: tap-postgres
+    config:
+      database: lk2
+      dates_as_string: false
+      default_replication_method: FULL_TABLE
+      host: localhost
+      port: '5432'
+      sqlalchemy_url: postgresql://dev:dev@host.docker.internal:5432/lk2
+      user: dev
+    select:
+      - public-customer_customer.*
+
   loaders:
-    - name: target-postgres
-      variant: meltanolabs
-      pip_url: meltanolabs-target-postgres
-
-    - name: target_lk2
-      inherit_from: target-postgres
-      config:
-        database: target_lk2
-        dates_as_string: false
-        default_replication_method: FULL_TABLE
-        host: localhost
-        port: '5432'
-        sqlalchemy_url: postgresql://dev:dev@localhost:5432/target_lk2
-        user: dev
-      select:
-
-schedules:
-  - name: tap-lk2-customer_customer-target_lk2
-    interval: '* * * * *'
-    extractor: tap-lk2-customer_customer
-    loader: target_lk2
-    transform: skip
-    start_date: 2000-01-01 00:00:00
+  - name: target-postgres
+    variant: meltanolabs
+    pip_url: meltanolabs-target-postgres
+  - name: target_lk2
+    inherit_from: target-postgres
+    config:
+      database: target_lk2
+      dates_as_string: false
+      default_replication_method: FULL_TABLE
+      host: localhost
+      port: '5432'
+      sqlalchemy_url: postgresql://dev:dev@host.docker.internal:5432/target_lk2
+      user: dev
